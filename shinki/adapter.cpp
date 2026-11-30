@@ -86,6 +86,7 @@ struct ScenarioOptions {
   std::string script_bank;
   std::string graphics_bank;
   std::string font_bank;
+  wa2::game::TitleLogo title_logo{wa2::game::TitleLogo::automatic};
 };
 static ShinkiEmuConfigField field(std::string_view id, std::string_view label) {
   ShinkiEmuConfigField f{};
@@ -96,16 +97,45 @@ static ShinkiEmuConfigField field(std::string_view id, std::string_view label) {
   f.max_bytes = 64;
   return f;
 }
+static ShinkiEmuConfigField title_logo_field() {
+  static const ShinkiEmuBytes choices[] = {
+      bytes("automatic"), bytes("standard"), bytes("standalone")};
+  static const ShinkiEmuBytes labels[] = {
+      bytes("Automatic"), bytes("Standard"), bytes("Standalone")};
+  auto result = field("title_logo", "Title logo");
+  result.default_value.kind = ShinkiEmuVALUE_ENUM;
+  result.default_value.text = choices[0];
+  result.max_bytes = 0;
+  result.choices = choices;
+  result.choice_count = std::size(choices);
+  result.choice_labels = labels;
+  return result;
+}
 static ScenarioOptions options(const ShinkiEmuOpenRequest &req) {
   ScenarioOptions result;
-  if (req.configuration_count > 4 ||
+  if (req.configuration_count > 5 ||
       (req.configuration_count && !req.configuration))
     throw std::invalid_argument("Invalid scenario configuration");
   for (size_t i = 0; i < req.configuration_count; ++i) {
     const auto &item = req.configuration[i];
+    auto id = string_of(item.id);
+    if (id == "title_logo") {
+      if (item.value.kind != ShinkiEmuVALUE_ENUM || item.value.text.len > 10)
+        throw std::invalid_argument("Invalid title logo");
+      auto value = string_of(item.value.text);
+      if (value == "automatic")
+        result.title_logo = wa2::game::TitleLogo::automatic;
+      else if (value == "standard")
+        result.title_logo = wa2::game::TitleLogo::standard;
+      else if (value == "standalone")
+        result.title_logo = wa2::game::TitleLogo::standalone;
+      else
+        throw std::invalid_argument("Invalid title logo");
+      continue;
+    }
     if (item.value.kind != ShinkiEmuVALUE_STRING || item.value.text.len > 64)
       throw std::invalid_argument("Invalid scenario setting");
-    auto id = string_of(item.id), value = string_of(item.value.text);
+    auto value = string_of(item.value.text);
     if (value.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrst"
                                 "uvwxyz0123456789_-") != std::string::npos)
       throw std::invalid_argument("Expected an archive or scene stem");
@@ -157,8 +187,10 @@ struct Session {
           return base((introductory ? "IC/" : "") + *bank + ".pak");
         return base(path);
       };
+      platform::NativeStartup startup;
+      startup.title.logo = opts.title_logo;
       auto app = platform::native_application(
-          banks, root, {}, {}, {},
+          banks, root, startup, {}, {},
           platform::native_desktop_legacy_settings(root),
           platform::native_desktop_legacy_saves(root));
       if (!opts.scene.empty())
@@ -257,7 +289,7 @@ static int describe(ShinkiEmuDescriptor *out, ShinkiEmuError *) noexcept {
       field("entry_scene", "Direct scene (optional)"),
       field("script_bank", "Script archive stem (optional)"),
       field("graphics_bank", "Graphics archive stem (optional)"),
-      field("font_bank", "Font archive stem (optional)")};
+      field("font_bank", "Font archive stem (optional)"), title_logo_field()};
   *out = {{sizeof(*out), 3},
           bytes("leaf"),
           bytes("whitealbum2-Android"),

@@ -7,6 +7,10 @@ SDL software renderer on a session worker, exposes a C ABI v3 frame lease, and
 uses the engine's save and preference services rooted at the selected directory.
 The host can supply the entry scene and alternate script, graphics and font
 archive stems. The engine still owns archive loading and patch priority.
+`title_logo=standalone` selects the native standalone title logo without
+pretending that an introductory chapter is installed. Automatic selection
+retains the upstream introductory-chapter behavior. The option changes
+only logo selection; it does not change the title menu or scenario routing.
 The ABI adapter originates in the
 [reviewed contributor branch](https://github.com/KeepingRunning/whitealbum2-Android/tree/0c65eec729bbf22d834242cd277159c707c7c7e6)
 (`0c65eec729bbf22d834242cd277159c707c7c7e6`).

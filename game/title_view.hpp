@@ -7,6 +7,7 @@
 namespace wa2::game {
 enum class TitleSection {root,chapters,extras,special_stories};
 enum class TitlePhase {loading,background_in,logo_in,menu,story_out,quit_out,modal,finished};
+enum class TitleLogo {automatic,standard,standalone};
 // These describe available content, not a platform-specific menu. An external
 // installation may provide IC through the same resource catalogue as local IC.
 struct TitleContent {bool local_introductory{},external_introductory{},perspective_snow{true};};
@@ -26,7 +27,7 @@ public:
     using Sound=std::function<void(audio::SystemCue)>;
     using Music=std::function<void(std::optional<std::int32_t> song,std::int32_t fade)>;
     TitleView(Loader,Random,Sound={},Music={});
-    void prepare(TitleContent,const progress::State&);
+    void prepare(TitleContent,const progress::State&,TitleLogo=TitleLogo::automatic);
     void update(TitleInput={});
     void resume(const progress::State&);
     void restore_extras_parent();

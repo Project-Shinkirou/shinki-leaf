@@ -21,11 +21,16 @@ void TitleView::access(const progress::State& state){
     introductory_clear_=state.flag(0)!=0;closing_clear_=state.flag(3)!=0;coda_unlocked_=state.flag(5)!=0;
     std::int32_t all=1;for(unsigned n:{20,21,22,23,24,25,30,31,32,33})all&=state.flag(n);all_clear_=all!=0;
 }
-void TitleView::prepare(TitleContent content,const progress::State& progress){
+void TitleView::prepare(TitleContent content,const progress::State& progress,TitleLogo logo){
     // Resolve all names before replacing an existing prepared view. An absent
     // member cannot leave it with a mixture of old and new image requests.
     std::array<std::shared_ptr<image::ImageRequest>,8> next;
-    for(unsigned n=0;n<next.size();++n){next[n]=loader_(n==2 && content.local_introductory?"T0011.tga":names[n]);if(!next[n])throw script::Error("Missing native title image request");}
+    const bool standalone=logo==TitleLogo::standalone ||
+        (logo==TitleLogo::automatic && content.local_introductory);
+    for(unsigned n=0;n<next.size();++n){
+        next[n]=loader_(n==2 && standalone?"T0011.tga":names[n]);
+        if(!next[n])throw script::Error("Missing native title image request");
+    }
     clear();requests_=std::move(next);content_=content;access(progress);phase_=TitlePhase::loading;prepared_=true;
 }
 bool TitleView::poll(){

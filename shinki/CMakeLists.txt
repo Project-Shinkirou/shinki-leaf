@@ -55,3 +55,6 @@ endif()
 set_target_properties(leaf_core PROPERTIES OUTPUT_NAME shinki_emu_whitealbum2
     BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "${leaf_rpath}")
 install(TARGETS leaf_core RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+
+add_executable(leaf_title_logo_test EXCLUDE_FROM_ALL "${UPSTREAM}/tests/native_title_logo.cpp")
+target_link_libraries(leaf_title_logo_test PRIVATE wa2_game_scene)

@@ -46,7 +46,7 @@ void TitleScene::begin_movie(std::string_view stem){
     auto next=services_.movie?services_.movie(name):std::make_unique<movie::Player>(resources_.movie(name),mixer_);
     if(!next)throw script::Error("Native title movie factory returned no player");next->gain(preferences_.movie_amplitude());movie_=std::move(next);
 }
-void TitleScene::begin_view(){view_.prepare(content_,progress_->state());stage_=TitleStage::view;}
+void TitleScene::begin_view(){view_.prepare(content_,progress_->state(),startup_.logo);stage_=TitleStage::view;}
 void TitleScene::pause(bool value,std::int64_t now){timeline_.pause(value,now);if(value)mixer_->pause(true);if(movie_)movie_->pause(value,now);if(!value)mixer_->pause(false);}
 void TitleScene::update(std::int64_t now,TitleInput input){
     timeline_.sample(now);if(timeline_.paused())return;
