@@ -41,7 +41,9 @@ architecture, load alignment, and query export without executing the core.
 No game files enter the build or tests.
 
 The tag uses the [upstream native development version](https://github.com/dorakyuraduang/whitealbum2-Android/blob/e5b9dcd22123fdb51a5c3db24d76f81afbb3ce68/scripts/package_native_preview.py#L23)
-and the Shinki release sequence: `<upstream_version>-shinki-<release_sequence>`.
+and the Shinki release sequence: `<upstream_version>-shinki-<release_sequence>`,
+for example `0.3.3-native-development-shinki-1`. The `-shinki-` marker keeps
+upstream tags from triggering the owner release workflow.
 The ABI plugin ID and internal package version are separate from the Git tag.
 
 The binary release corresponds to the exact source tree at the tag in

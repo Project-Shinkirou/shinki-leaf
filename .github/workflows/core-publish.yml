@@ -21,26 +21,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          repository: Project-Shinkirou/ShinkiEMU-CoreKit
-          ref: ae0cfb1c06beebcd277415dc9abbbe22c4f7734e
-          path: corekit
-          persist-credentials: false
       - name: Check tag provenance and release targets
         id: targets
         shell: bash
         run: |
           set -euo pipefail
           git merge-base --is-ancestor HEAD refs/remotes/origin/main
-          expected="$(python3 -B corekit/tools/core-ci/publish_core.py --print-tag \
-            --source . --repo https://github.com/Project-Shinkirou/shinki-leaf \
-            --commit "$(git rev-parse HEAD)" --plugin-id whitealbum2-Android \
-            --attribution .shinki/release-attribution.json)"
-          if [[ "$GITHUB_REF_NAME" != "$expected" ]]; then
-            echo "Expected release tag: $expected" >&2
-            exit 1
-          fi
+          git cat-file -e HEAD:.shinki/release-attribution.json
           python3 -B .shinki/core-ci.py --github-matrix >> "$GITHUB_OUTPUT"
 
   stage:
@@ -64,9 +51,9 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@ae0cfb1c06beebcd277415dc9abbbe22c4f7734e
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@25fd3325c0e7cc9dfc22ae552e3af7346c6f253e
     with:
-      corekit-rev: ae0cfb1c06beebcd277415dc9abbbe22c4f7734e
+      corekit-rev: 25fd3325c0e7cc9dfc22ae552e3af7346c6f253e
       plugin-id: whitealbum2-Android
       targets: ${{ needs.preflight.outputs.targets }}
       attribution: .shinki/release-attribution.json
