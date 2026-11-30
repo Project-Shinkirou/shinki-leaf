@@ -1,0 +1,60 @@
+name: Publish ShinkiEMU Leaf core
+
+on:
+  push:
+    tags: ['core-*']
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    if: >-
+      github.repository == 'Project-Shinkirou/shinki-leaf' &&
+      github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    outputs:
+      targets: ${{ steps.targets.outputs.targets }}
+      matrix: ${{ steps.targets.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check tag provenance and release targets
+        id: targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          git ls-files --error-unmatch .shinki/release-attribution.json >/dev/null
+          python3 -B .shinki/core-ci.py --github-matrix >> "$GITHUB_OUTPUT"
+
+  stage:
+    needs: preflight
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
+    with:
+      corekit-rev: fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
+      runner: ${{ matrix.runner }}
+      target: ${{ matrix.target }}
+      mode: standalone
+      plugin-id: whitealbum2-Android
+      producer: shinki-emu-whitealbum2-Android
+      attribution: .shinki/release-attribution.json
+      upload: true
+
+  publish:
+    needs: [preflight, stage]
+    permissions:
+      contents: write
+      actions: read
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
+    with:
+      corekit-rev: fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
+      plugin-id: whitealbum2-Android
+      targets: ${{ needs.preflight.outputs.targets }}
+      attribution: .shinki/release-attribution.json
+      artifact-pattern: standalone-whitealbum2-Android-*

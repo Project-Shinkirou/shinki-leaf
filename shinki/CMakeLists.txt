@@ -56,5 +56,14 @@ set_target_properties(leaf_core PROPERTIES OUTPUT_NAME shinki_emu_whitealbum2
     BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "${leaf_rpath}")
 install(TARGETS leaf_core RUNTIME DESTINATION bin LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
 
-add_executable(leaf_title_logo_test EXCLUDE_FROM_ALL "${UPSTREAM}/tests/native_title_logo.cpp")
-target_link_libraries(leaf_title_logo_test PRIVATE wa2_game_scene)
+if(NOT ANDROID)
+    add_executable(leaf_query_test EXCLUDE_FROM_ALL "${UPSTREAM}/tests/shinki_query.c")
+    target_include_directories(leaf_query_test PRIVATE vendor/shinki-emu-abi/include)
+    target_link_libraries(leaf_query_test PRIVATE ${CMAKE_DL_LIBS})
+    add_executable(leaf_title_logo_test EXCLUDE_FROM_ALL "${UPSTREAM}/tests/native_title_logo.cpp")
+    target_link_libraries(leaf_title_logo_test PRIVATE wa2_game_scene)
+    add_executable(leaf_voice_test EXCLUDE_FROM_ALL "${UPSTREAM}/tests/native_voices.cpp")
+    target_link_libraries(leaf_voice_test PRIVATE wa2_script)
+    set_target_properties(leaf_query_test leaf_title_logo_test leaf_voice_test PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_CURRENT_BINARY_DIR}/tests>")
+endif()

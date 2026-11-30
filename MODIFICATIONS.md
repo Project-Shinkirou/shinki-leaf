@@ -31,3 +31,18 @@ The standalone adapter's Cargo build uses ShinkiEMU CoreKit for FFmpeg and
 build support, independently of the Manager workspace.
 The native engine has partial game coverage. The upstream AOT host is a
 separate implementation.
+
+## Standalone releases
+
+The standalone release matrix covers Windows x64, Linux x64, macOS arm64/x64,
+and Android arm64/x86_64. The desktop CI gate loads the ABI v3 library
+and runs synthetic logo and speech regressions. Android CI checks the ELF
+architecture, load alignment, and query export without executing the core.
+No game files enter the build or tests.
+
+The binary release corresponds to the exact source tree at the tag in
+[Project-Shinkirou/shinki-leaf](https://github.com/Project-Shinkirou/shinki-leaf).
+The producer lockfile records the CoreKit revision; that revision supplies
+the pinned vcpkg and FFmpeg build recipes. To relink the Android core against
+a compatible FFmpeg build, configure `shinki/` with the same Android NDK
+and set `LEAF_FFMPEG_ROOT` to the replacement FFmpeg headers and libraries.

@@ -11,6 +11,12 @@
 | nxs7 WA2-CHS-Subtitle-Patch | Embedded main-story audio-only captions; SpecialContents excluded | [MIT](third_party/wa2_subtitles/LICENSE), [scope and pinned source](third_party/wa2_subtitles/README.md) |
 | AOSP Droid Sans Fallback | Only the 891 characters used by the embedded captions, as bitmap coverage | [Apache 2.0 and original font notices](third_party/wa2_subtitles/FONT-NOTICE.txt), [font source record](third_party/wa2_subtitles/source.json) |
 
+The independent ShinkiEMU adapter uses the FFmpeg build pinned by the
+`shinki-emu-ffmpeg` dependency in its lockfile. Its actual vcpkg copyright
+and dependency notices are included in the core ZIP. The FFmpeg 9.0.2
+entry above describes the upstream standalone hosts, not the adapter's
+dependency. SDL's bundled HIDAPI is used under its BSD-style license.
+
 SDL and MojoShader source folders may include additional file-level notices;
 preserve them when modifying or redistributing those folders. Development
 tools such as the Android SDK/NDK, JDK, CMake and Zig are not relicensed by this

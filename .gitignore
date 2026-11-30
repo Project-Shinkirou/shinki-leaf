@@ -106,4 +106,5 @@
 
 # ShinkiEMU external-core integration, sources and notices only.
 !/shinki/
+!/.shinki/
 !/MODIFICATIONS.md
