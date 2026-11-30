@@ -40,6 +40,10 @@ and runs synthetic logo and speech regressions. Android CI checks the ELF
 architecture, load alignment, and query export without executing the core.
 No game files enter the build or tests.
 
+The tag uses the [upstream native development version](https://github.com/dorakyuraduang/whitealbum2-Android/blob/e5b9dcd22123fdb51a5c3db24d76f81afbb3ce68/scripts/package_native_preview.py#L23)
+and the Shinki release sequence: `<upstream_version>-shinki-<release_sequence>`.
+The ABI plugin ID and internal package version are separate from the Git tag.
+
 The binary release corresponds to the exact source tree at the tag in
 [Project-Shinkirou/shinki-leaf](https://github.com/Project-Shinkirou/shinki-leaf).
 The producer lockfile records the CoreKit revision; that revision supplies
