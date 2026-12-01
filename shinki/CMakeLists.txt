@@ -15,6 +15,13 @@ foreach(component avformat avcodec swscale swresample avutil)
     find_library(leaf_${component} NAMES ${component} REQUIRED PATHS "${LEAF_FFMPEG_ROOT}/lib" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
     target_link_libraries(leaf_codecs INTERFACE "${leaf_${component}}")
 endforeach()
+if(APPLE)
+    # Static FFmpeg needs the SDK libraries for VideoToolbox and Secure Transport.
+    foreach(framework CoreFoundation CoreMedia CoreVideo Security VideoToolbox)
+        find_library(leaf_${framework} NAMES ${framework} REQUIRED)
+        target_link_libraries(leaf_codecs INTERFACE "${leaf_${framework}}")
+    endforeach()
+endif()
 
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
