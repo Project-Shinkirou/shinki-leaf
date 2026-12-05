@@ -1,0 +1,7 @@
+{
+  "display_name": "Leaf native (experimental)",
+  "android_context": "optional",
+  "implementations": [
+    { "plugin_id": "whitealbum2-Android", "family_id": "leaf" }
+  ]
+}

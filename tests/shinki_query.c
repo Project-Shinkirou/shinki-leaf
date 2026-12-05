@@ -9,8 +9,9 @@
 #include <dlfcn.h>
 #endif
 
-static int text_is(ShinkiEmuBytes value, const char *expected) {
-    return value.data && value.len == strlen(expected) && !memcmp(value.data, expected, value.len);
+static ShinkiEmuBytes text(const char *value) {
+    ShinkiEmuBytes bytes = {(const uint8_t *)value, strlen(value)};
+    return bytes;
 }
 
 #ifdef _WIN32
@@ -46,10 +47,16 @@ int main(int argc, char **argv) {
         !api->initialize || !api->describe || !api->probe || !api->open || !api->input ||
         !api->control || !api->state || !api->frame || !api->cancel || !api->close || !api->extension) return 6;
     ShinkiEmuDescriptor descriptor = {0};
-    if (api->describe(&descriptor, NULL) != ShinkiEmuOK ||
-        !text_is(descriptor.plugin_id, "whitealbum2-Android") || !text_is(descriptor.family_id, "leaf")) return 7;
+    if (api->describe(&descriptor, NULL) != ShinkiEmuOK) return 7;
+    const void *extension = NULL;
+    if (api->extension(text("shinki.emu.multi_core"), 1, &extension) != ShinkiEmuUNSUPPORTED || extension ||
+        api->extension(text("shinki.emu.android_context"), 1, &extension) != ShinkiEmuUNSUPPORTED || extension) return 9;
     if (query(ShinkiEmuABI_VERSION + 1, &api) != ShinkiEmuUNSUPPORTED || api ||
         query(ShinkiEmuABI_VERSION, NULL) != ShinkiEmuINVALID_ARGUMENT) return 8;
-    puts("PASS native ABI v3 and descriptor (no game opened)");
+    const ShinkiEmuBytes fields[] = {descriptor.display_name, descriptor.plugin_id, descriptor.family_id};
+    for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
+        if (!fields[i].data || fields[i].len > 256) return 7;
+        printf("%.*s\n", (int)fields[i].len, (const char *)fields[i].data);
+    }
     return 0;
 }

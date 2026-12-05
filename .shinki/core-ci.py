@@ -194,7 +194,16 @@ def check_desktop(library, native_build, runtime_dirs, out, env):
         if env.get(key):
             roots.append(env[key])
         env = env | {key: os.pathsep.join(roots)}
-    run(probe, env=env)
+    result = subprocess.check_output(probe, cwd=ROOT, env=env, encoding="utf-8")
+    display_name, plugin_id, family_id = result.splitlines()
+    runtime = json.loads((ROOT / ".shinki/runtime.json").read_text(encoding="utf-8"))
+    if runtime != {
+        "display_name": display_name,
+        "android_context": "optional",
+        "implementations": [{"plugin_id": plugin_id, "family_id": family_id}],
+    }:
+        raise RuntimeError("Leaf runtime declaration differs from the native ABI descriptor")
+    print("PASS native ABI v3 and runtime descriptor (no game opened)")
 
 
 def main():

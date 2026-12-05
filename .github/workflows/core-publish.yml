@@ -2,6 +2,7 @@ name: Publish ShinkiEMU Leaf core
 
 on:
   push:
+    branches: ['candidate/core-runtime-v2']
     tags: ['*-shinki-*']
 
 permissions:
@@ -11,7 +12,9 @@ jobs:
   preflight:
     if: >-
       github.repository == 'Project-Shinkirou/shinki-leaf' &&
-      github.event.created && !github.event.deleted
+      github.event_name == 'push' && !github.event.deleted &&
+      (github.ref == 'refs/heads/candidate/core-runtime-v2' ||
+       (github.event.created && github.ref_type == 'tag'))
     runs-on: ubuntu-24.04
     outputs:
       targets: ${{ steps.targets.outputs.targets }}
@@ -21,13 +24,16 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check tag provenance and release targets
+      - name: Verify source provenance and release targets
         id: targets
         shell: bash
         run: |
           set -euo pipefail
-          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          fi
           git cat-file -e HEAD:.shinki/release-attribution.json
+          git cat-file -e HEAD:.shinki/runtime.json
           python3 -B .shinki/core-ci.py --github-matrix >> "$GITHUB_OUTPUT"
 
   stage:
@@ -35,25 +41,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@3b1d6e97dcfae94a6fa7b2991014cf89ea9059e9
     with:
-      corekit-rev: fbdd0aeb124eb1e5fa8c5f07929fe77464a35961
+      corekit-rev: 3b1d6e97dcfae94a6fa7b2991014cf89ea9059e9
       runner: ${{ matrix.runner }}
       target: ${{ matrix.target }}
       mode: standalone
       plugin-id: whitealbum2-Android
       producer: shinki-emu-whitealbum2-Android
       attribution: .shinki/release-attribution.json
-      upload: true
+      upload: ${{ github.ref_type == 'tag' }}
 
   publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: [preflight, stage]
     permissions:
       contents: write
       actions: read
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@25fd3325c0e7cc9dfc22ae552e3af7346c6f253e
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@3b1d6e97dcfae94a6fa7b2991014cf89ea9059e9
     with:
-      corekit-rev: 25fd3325c0e7cc9dfc22ae552e3af7346c6f253e
+      corekit-rev: 3b1d6e97dcfae94a6fa7b2991014cf89ea9059e9
       plugin-id: whitealbum2-Android
       targets: ${{ needs.preflight.outputs.targets }}
       attribution: .shinki/release-attribution.json
