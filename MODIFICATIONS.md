@@ -56,6 +56,6 @@ and set `LEAF_FFMPEG_ROOT` to the replacement FFmpeg headers and libraries.
 ## Upstream review for sequence 4
 
 The native engine, game and platform source trees are unchanged since
-bf4c1b400962baff13213395f23c668dff7fa60c. The standalone Android launcher,
+e5b9dcd22123fdb51a5c3db24d76f81afbb3ce68. The standalone Android launcher,
 its subtitle packaging and the separate port/audio.cpp implementation are
 outside this native adapter. This update records the reviewed upstream revision.
