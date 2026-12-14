@@ -156,7 +156,7 @@ struct Session {
   uint64_t epoch;
   std::mutex mutex;
   std::condition_variable wake;
-  bool stop{}, paused{}, ready{};
+  bool stop{}, ready{};
   uint32_t status{ShinkiEmuSESSION_RUNNING};
   ShinkiEmuError failure{};
   platform::InputSnapshot pending;
@@ -244,7 +244,6 @@ struct Session {
           if (stop)
             break;
           events = pending;
-          events.background |= paused;
           pending.pressed_keys.reset();
           pending.released_keys.reset();
           pending.pressed_buttons.reset();
@@ -425,16 +424,10 @@ static int input(void *handle, const ShinkiEmuInputEvent *events, size_t count,
     return error(err, "LEAF_INPUT", ex.what(), ShinkiEmuINVALID_ARGUMENT);
   }
 }
-static int control(void *h, uint32_t c, ShinkiEmuError *) noexcept {
+static int control(void *h, uint32_t, ShinkiEmuError *) noexcept {
   if (!h)
     return ShinkiEmuINVALID_ARGUMENT;
-  if (c != ShinkiEmuCONTROL_PAUSE && c != ShinkiEmuCONTROL_RESUME)
-    return ShinkiEmuUNSUPPORTED;
-  auto &s = *static_cast<Session *>(h);
-  std::lock_guard lock(s.mutex);
-  s.paused = c == ShinkiEmuCONTROL_PAUSE;
-  s.wake.notify_all();
-  return ShinkiEmuOK;
+  return ShinkiEmuUNSUPPORTED;
 }
 static int state(void *h, ShinkiEmuSessionState *out,
                  ShinkiEmuError *) noexcept {
@@ -442,9 +435,7 @@ static int state(void *h, ShinkiEmuSessionState *out,
     return ShinkiEmuINVALID_ARGUMENT;
   auto &s = *static_cast<Session *>(h);
   std::lock_guard lock(s.mutex);
-  *out = {s.status == ShinkiEmuSESSION_RUNNING && s.paused
-              ? ShinkiEmuSESSION_PAUSED
-              : s.status,
+  *out = {s.status,
           0, 1, 1, s.failure};
   return ShinkiEmuOK;
 }
