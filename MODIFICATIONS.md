@@ -2,7 +2,7 @@
 
 The adapter under `shinki/` builds the experimental native C++ engine from
 [dorakyuraduang/whitealbum2-Android](https://github.com/dorakyuraduang/whitealbum2-Android)
-at `e5b9dcd22123fdb51a5c3db24d76f81afbb3ce68`. It runs the existing VM and
+at `bf4c1b400962baff13213395f23c668dff7fa60c`. It runs the existing VM and
 SDL software renderer on a session worker, exposes a C ABI v3 frame lease, and
 uses the engine's save and preference services rooted at the selected directory.
 The host can supply the entry scene and alternate script, graphics and font
@@ -40,7 +40,7 @@ and runs synthetic logo and speech regressions. Android CI checks the ELF
 architecture, load alignment, and query export without executing the core.
 No game files enter the build or tests.
 
-The tag uses the [upstream native development version](https://github.com/dorakyuraduang/whitealbum2-Android/blob/e5b9dcd22123fdb51a5c3db24d76f81afbb3ce68/scripts/package_native_preview.py#L23)
+The tag uses the [upstream native development version](https://github.com/dorakyuraduang/whitealbum2-Android/blob/bf4c1b400962baff13213395f23c668dff7fa60c/scripts/package_native_preview.py#L23)
 and the Shinki release sequence: `<upstream_version>-shinki-<release_sequence>`,
 for example `0.3.3-native-development-shinki-1`. The `-shinki-` marker keeps
 upstream tags from triggering the owner release workflow.
@@ -52,3 +52,10 @@ The producer lockfile records the CoreKit revision; that revision supplies
 the pinned vcpkg and FFmpeg build recipes. To relink the Android core against
 a compatible FFmpeg build, configure `shinki/` with the same Android NDK
 and set `LEAF_FFMPEG_ROOT` to the replacement FFmpeg headers and libraries.
+
+## Upstream review for sequence 4
+
+The native engine, game and platform source trees are unchanged since
+bf4c1b400962baff13213395f23c668dff7fa60c. The standalone Android launcher,
+its subtitle packaging and the separate port/audio.cpp implementation are
+outside this native adapter. This update records the reviewed upstream revision.

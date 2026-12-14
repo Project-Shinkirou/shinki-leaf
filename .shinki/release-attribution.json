@@ -1,10 +1,10 @@
 {
   "adapter_branch": "main",
-  "release_sequence": 3,
+  "release_sequence": 4,
   "upstream_identity": {
     "repo": "https://github.com/dorakyuraduang/whitealbum2-Android",
     "ref_kind": "branch",
     "ref_name": "main",
-    "commit": "e5b9dcd22123fdb51a5c3db24d76f81afbb3ce68"
+    "commit": "bf4c1b400962baff13213395f23c668dff7fa60c"
   }
 }
